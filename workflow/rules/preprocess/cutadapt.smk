@@ -1,7 +1,7 @@
 rule preprocess__cutadapt__run:
     """Trim adapters and low-quality bases from one raw lane (cutadapt)"""
     input:
-        get_raw_read1
+        get_cutadapt_input
     output:
         fastq_adapter=TRIMMED / "{sample_id}.{library_id}_trimmed_onlyAdapter.fastq.gz",
         fastq=TRIMMED / "{sample_id}.{library_id}_trimmed.fastq.gz",
@@ -12,7 +12,9 @@ rule preprocess__cutadapt__run:
     params:
         fastq_5p_adapter=str(TRIMMED / "{sample_id}.{library_id}_trimmed_only5pAdapter.fastq.gz"),
         adapter5p=params["preprocess"]["cutadapt"]["adapter5p"],
-        adapter3p=params["preprocess"]["cutadapt"]["adapter3p"],
+        # umi_tools extract has cut the 3' adapter already, with the UMI behind it. A second time would only clip
+        # parts of the insert that look like its start
+        adapter3p="" if UMI["extract"] else params["preprocess"]["cutadapt"]["adapter3p"],
         min_length=params["preprocess"]["cutadapt"]["min_length"],
         qualtrim=params["preprocess"]["cutadapt"]["qualtrim"],
         fiveprimetrim=params["preprocess"]["cutadapt"]["fiveprimetrim"],

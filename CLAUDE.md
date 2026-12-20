@@ -30,12 +30,12 @@ If it isn't there, clone it next to this repository. If you have no access to it
 ## Running the pipeline
 
 There is no build step. All "development" happens by editing `.smk` rule files and dry-running
-Snakemake. The tests are in `tests/`, see `tests/README.md`: one checks the resource sets against
-the published limits of CSC's Roihu, the other the escalation on a SLURM cluster in Docker.
+Snakemake. The tests are in `tests/`, see `tests/README.md`.
 
 **Every function has a test.** After changing or adding one, run `python3 tests/functions/run.py --prove` (needs pandas) and
 `Rscript tests/functions/run.R --prove`, and see
-`tests/functions/README.md` for how to write a test.
+`tests/functions/README.md` for how to write a test. After changing a script for miRBase in `workflow/scripts/`, run
+`bash tests/mirbase/run_test.sh` (needs SAMtools).
 
 The pipeline is invoked through the wrapper script, never by calling `snakemake` directly:
 
@@ -79,9 +79,11 @@ Everything a user needs to change lives in `config/`, loaded once at the top of
   genome annotation.
 - `config/params.yaml` — species identifier (`params["species_id"]`, used to filter
   mature.fa/hairpin.fa down to one species), the adapter-trimming protocol preset
-  (`illumina`/`nextflex`/`qiagen`/`lexogen`, applied in `workflow/Snakefile` by overwriting
-  `params["preprocess"]["cutadapt"]` — leave `protocol` empty to configure cutadapt
-  yourself), and every other tool parameter.
+  (`illumina`/`nextflex`/`nextflex_v4`/`qiagen`/`lexogen`, applied in `workflow/Snakefile`
+  by overwriting `params["preprocess"]["cutadapt"]` — leave `protocol` empty to configure
+  cutadapt yourself), the optional UMI switches (`preprocess.umi_tools.extract`,
+  `align.umi_tools.dedup`), and every other tool parameter. See "Adapter presets and UMIs"
+  below.
 - `config/escalation.yaml` — per-rule ordered list of `resource_sets` to escalate through
   on retry, keyed by full rule name. Rules not listed default to
   `["small", "medium", "large"]` (`get_escalation_order` in
@@ -98,6 +100,9 @@ Everything a user needs to change lives in `config/`, loaded once at the top of
 
 `workflow/Snakefile` parses `samples.tsv` into `SAMPLES` (unique `sample_id`s) and
 `SAMPLE_LIBRARY` (`(sample_id, library_id)` pairs) globals used throughout the rule files.
+`validate_samples()` runs first and rejects duplicate `(sample_id, library_id)` pairs or
+duplicate `read1` paths: every per-lane output is keyed on that pair, so a duplicate would
+otherwise silently trim one lane and concatenate it once per row.
 
 ### Module layout under `workflow/rules/`
 
@@ -128,7 +133,8 @@ Reads flow through the modules in a specific, mostly-linear chain (see
 `workflow/rules/align/star.smk` and `bowtie.smk` for the exact wiring):
 
 ```
-raw lane (read1) -> preprocess__cutadapt (per lane)
+raw lane (read1) -> [preprocess__umi_tools__extract] (per lane, only with preprocess.umi_tools.extract)
+                  -> preprocess__cutadapt (per lane)
                   -> preprocess__concatenate (lanes -> one FASTQ per sample)
                   -> decontaminate__bowtie__trna    (tRNA-unmapped reads continue)
                   -> decontaminate__bowtie__phix    (PhiX-unmapped reads continue)
@@ -142,6 +148,66 @@ The STAR `mature`/`hairpin` branches and the `mature_species` -> `hairpin_specie
 `genome` chain are **both** rooted at PhiX-unmapped reads but are otherwise independent —
 don't assume `align__star__hairpin`'s output feeds `align__star__genome`; it doesn't. Only
 the `_species` branch does.
+
+With `align.umi_tools.dedup` on, `align__umi_tools__dedup` sits between each aligner BAM
+and the steps that count or pile up reads from it (see below); the chain itself is
+unchanged.
+
+### Adapter presets and UMIs
+
+`PROTOCOL_PRESETS` in `workflow/Snakefile` maps `protocol` to cutadapt's adapter5p/
+adapter3p/fiveprimetrim/threeprimetrim, and `apply_protocol()` overwrites those keys of
+`params["preprocess"]["cutadapt"]` before any rule file is included. Rule files read
+`params` at parse time, so presets can't be applied later. An unknown `protocol` raises at
+startup. The sequences were checked against the kit documentation. A few details are easy
+to get wrong:
+- `nextflex` means v2/v3 (4 random bases trimmed from each end). v4 has no random bases,
+  hence the separate `nextflex_v4`.
+- The Lexogen read-through continues `...CCAAGG` with `AACTCCAGTCAC` (the i7 primer), not `C`.
+- QIAseq read 1 starts at the insert, so no preset trims a 5' adapter. The pre-rewrite
+  pipeline's qiagen `adapter5p` would only have clipped real bases.
+
+When protocol and both adapters are empty, parsing prints a warning. `get_cutadapt_input`
+(`preprocess/__functions__.smk`) then raises as soon as the DAG needs a cutadapt job,
+unless `allow_no_adapter` is set. So `reads` still runs (e.g. to check raw FastQC before
+choosing a protocol), but a full run fails in the dry run. Before this check, such a run
+silently copied untrimmed reads, and the end-to-end Bowtie alignments failed.
+
+UMIs: only `qiagen` has a default pattern (`UMI_PATTERNS`). `umi_settings()` makes the global
+`UMI` (`extract`, `bc_pattern`, `dedup`, `method`), which the rules read instead of `params`. It
+fills in what is missing, as the `params.yaml` and `.docker.yml` of an older project have no
+`umi_tools`.
+- `preprocess__umi_tools__extract` runs on each raw lane before cutadapt. It moves the
+  12 nt UMI into the read name and drops the adapter, the UMI and everything after them.
+  Reads without a match are dropped. The regex is anchored on the adapter, so nothing may
+  trim the adapter before extraction. Cutadapt skips its `-a` step in this mode, because a
+  second pass would only clip spurious partial matches off real inserts.
+- `align__umi_tools__dedup` is one generic rule over an `{alignment}` wildcard
+  (`UMI_DEDUP_SOURCES` in `align/__functions__.smk`). Count and coverage steps get their
+  BAM through `dedup_or()`, which returns the deduplicated copy only when dedup is on.
+  Flagstats, the unmapped-FASTQ chaining between alignment steps and soft-clip extraction
+  always read the raw aligner BAMs.
+- Known limitation: umi_tools deduplicates each alignment record on its own, so
+  duplicates of a multimapped read can survive at different loci. In the heavily
+  multimapped miRBase alignments (all-species `mature`/`hairpin`), counts are therefore
+  only partly deduplicated.
+- Unmapped reads aren't written to deduplicated BAMs, so the `*` line of the miRBase count
+  files is missing in dedup mode.
+
+### miRBase quantification is strand-aware
+
+miRBase mature/hairpin entries are single-stranded and small-RNA libraries are
+sense-stranded, but STAR (unlike Bowtie) cannot be restricted to the forward strand. So
+`quantify__samtools__mirbase_star` never counts a read on an antisense (0x10) hit:
+`workflow/scripts/quantify/count_forward_strand.sh` groups records by read name and takes
+the forward primary, else the best-AS forward secondary. Don't "simplify" this to
+`samtools view -F 272`. With `--outMultimapperOrder Random`, a read that matches one
+entry and the reverse complement of another (bta-let-7b-5p / bta-miR-3596-3p) gets an
+antisense primary half the time, and `-F 272` would drop it instead of reassigning it.
+Bowtie's miRBase alignments use `--norc` instead, because `seqkit bam -C` counts from the
+BAM index and can't filter by strand. Genome and tRNA/PhiX alignments stay double-stranded.
+Entries with identical sequences can't be separated by any aligner;
+`reference__mirdb__identical_sequences` lists them for merging downstream.
 
 ### Resource escalation (retry-with-bigger-resources)
 

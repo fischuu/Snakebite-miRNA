@@ -10,4 +10,5 @@ samtools: "docker://fischuu/samtools:1.9-0.2"
 star: "docker://fischuu/star:2.7.3a-0.2"
 subread: "docker://fischuu/subread:2.0.1-0.1"
 seqkit: "docker://fischuu/seqkit:2.1.0-0.2"
+umi_tools: "docker://quay.io/biocontainers/umi_tools:1.1.6--py312h0fa9677_0"   # only used with preprocess.umi_tools.extract / align.umi_tools.dedup
 r_report: "docker://fischuu/r-gbs:4.1.2-0.4"

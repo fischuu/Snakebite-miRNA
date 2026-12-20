@@ -2,6 +2,7 @@ reads__fastqc__run: medium
 reads__multiqc__run: small
 
 reference__mirdb__prepare: small
+reference__mirdb__identical_sequences: small, medium
 reference__bowtie_index__trna: small
 reference__bowtie_index__phix: small
 reference__bowtie_index__mature: small
@@ -15,6 +16,7 @@ reference__star_index__hairpin: medium
 reference__star_index__hairpin_species: medium
 reference__star_index__genome: medium
 
+preprocess__umi_tools__extract: small, medium
 preprocess__cutadapt__run: medium
 preprocess__concatenate__run: small
 preprocess__fastqc__trimmed: medium
@@ -55,6 +57,7 @@ align__star__genome: medium
 align__samtools__star_genome_flagstat: medium
 align__samtools__remove_secondary: medium
 align__extract_softclipped__run: small
+align__umi_tools__dedup: small, medium
 
 quantify__seqkit__mature_bowtie: medium
 quantify__seqkit__mature_species_bowtie: medium

@@ -1,7 +1,9 @@
 # Execution parameters
 ---
 species_id: "bta"  # used to filter mature.fa and hairpin.fa; check the identifier required for your species
-protocol: ""        # "illumina", "nextflex", "qiagen" or "lexogen" preset; keep empty for a custom protocol (then set preprocess.cutadapt.adapter5p/adapter3p yourself)
+protocol: ""        # library kit preset: "illumina", "nextflex" (v2/v3), "nextflex_v4", "qiagen" or "lexogen";
+                    # overwrites preprocess.cutadapt adapter5p/adapter3p/fiveprimetrim/threeprimetrim.
+                    # Keep empty for a custom protocol (then set those four yourself)
 
 preprocess:
   cutadapt:
@@ -11,6 +13,12 @@ preprocess:
     qualtrim: 30
     fiveprimetrim: 0
     threeprimetrim: 0
+    allow_no_adapter: false   # true only if the read1 FASTQs are already adapter-trimmed; otherwise
+                              # an empty protocol with empty adapters stops the pipeline
+  umi_tools:
+    extract: false      # move the UMI into the read name and cut adapter+UMI before trimming (umi_tools extract)
+    bc_pattern: ""      # umi_tools --bc-pattern regex; empty = protocol default ("qiagen" has one). A custom
+                        # pattern must discard the 3' adapter and everything after it, cutadapt skips -a then
 
 align:
   bowtie:
@@ -21,6 +29,10 @@ align:
     limit_bam_sort_ram: "1436064474"
   extract_softclipped:
     length: 15
+  umi_tools:
+    dedup: false          # collapse PCR duplicates by UMI + position before quantification; needs preprocess.umi_tools.extract.
+                          # Each alignment record is deduplicated on its own, so multimapped (miRBase) reads are only partly collapsed
+    method: "directional" # umi_tools dedup --method: unique, percentile, cluster, adjacency or directional
 
 quantify:
   featurecounts:

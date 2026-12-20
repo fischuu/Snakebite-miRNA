@@ -6,6 +6,34 @@
 
 Version 1.0.*:
 --------------------------------------------------------------------------------
+7: Three bugfixes for the counts. Versions 1.0.2 to 1.0.4 had them, but were never published.
+   1. The protocol in config/params.yaml works again. Since 1.0.1 nothing read it. With a protocol
+   and empty adapters, the reads were copied without trimming. The counts of STAR hid that, as it
+   cuts the ends off, but Bowtie lost nearly all reads, so also the steps for tRNA and PhiX.
+   Presets: illumina, nextflex (v2 and v3, with 4 random bases on each end), nextflex_v4 (without
+   them, new), qiagen and lexogen. qiagen doesn't trim a 5' adapter anymore, as read 1 starts with
+   the insert. A preset replaces your own adapters, with a warning. An unknown protocol stops
+   the pipeline. Without protocol and adapter, the trimming stops, unless the new setting
+   preprocess.cutadapt.allow_no_adapter says that the reads are trimmed already.
+   2. Reads on miRBase are counted on the forward strand only. Before, entries that are the reverse
+   complement of each other shared their reads: bta-let-7b-5p and bta-miR-3596-3p each got about
+   half of those of bta-let-7b-5p. There are 19 such pairs among the mature microRNAs of cattle.
+   With STAR, each read counts once, at its best place on the forward strand, and not at all if it
+   only fits in reverse, which the log says. Bowtie aligns to miRBase with --norc. Entries with the same
+   sequence, such as bta-miR-124a-3p and bta-miR-124b-3p, still share their reads at random. The new
+   files results/reference/mirbase/{mature,hairpin}_species_identical.tsv list them, so you can
+   add them up.
+   3. The sample sheet is checked at the start. If two lanes of a sample had the same library_id,
+   such as the S number of Illumina, only the first one was used, once for each row. Such a sheet
+   stops the pipeline now, and so does one that has the same file twice.
+   Affected: with a protocol and empty adapters, everything from preprocess on. With such a sample
+   sheet, everything. All others: the counts on miRBase, and the alignments of Bowtie to it. Snakemake
+   runs all this again by itself, and doesn't trim again where the adapters were right.
+   New and off by default, for kits with UMIs such as QIAseq: preprocess.umi_tools.extract and
+   align.umi_tools.dedup, see README.md. To use them, take over both blocks umi_tools of
+   config/params.yaml and the line umi_tools of config/.docker.yml into your project. Nothing else
+   there has to change.
+   Not tried with real data yet. tests/mirbase/run_test.sh has worked-out examples.
 6: Fixed the resource escalation: every resource set of a rule gets one attempt now, and the last
    one isn't repeated. Before, each rule got one attempt more than it has resource sets, so a
    failed job ran again with the same resources, and a rule with a single resource set, which

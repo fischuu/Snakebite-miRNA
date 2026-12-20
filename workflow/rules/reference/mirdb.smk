@@ -42,3 +42,34 @@ rule reference__mirdb__prepare:
             grep -ce '>' {output.hairpin_species}
         }} > {output.stats}
         """
+
+rule reference__mirdb__identical_sequences:
+    """List species-filtered mature/hairpin entries with identical sequences (merge their counts downstream)"""
+    input:
+        mature_species=rules.reference__mirdb__prepare.output.mature_species,
+        hairpin_species=rules.reference__mirdb__prepare.output.hairpin_species,
+    output:
+        mature_species=MIRBASE / "mature_species_identical.tsv",
+        hairpin_species=MIRBASE / "hairpin_species_identical.tsv",
+    log:
+        MIRBASE / "mirdb_identical_sequences.log"
+    benchmark:
+        MIRBASE / "benchmark/mirdb_identical_sequences.tsv"
+    params:
+        script=os.path.join(SCRIPT_FOLDER, "reference", "identical_sequences.sh"),
+    threads: esc("cpus", "reference__mirdb__identical_sequences")
+    resources:
+        runtime=esc("runtime", "reference__mirdb__identical_sequences"),
+        mem_mb=esc("mem_mb", "reference__mirdb__identical_sequences"),
+        cpus_per_task=esc("cpus", "reference__mirdb__identical_sequences"),
+        slurm_partition=esc("partition", "reference__mirdb__identical_sequences"),
+        gres=lambda wc, attempt: f"{get_resources(wc, attempt, 'reference__mirdb__identical_sequences')['nvme']}",
+        attempt=get_attempt,
+    container:
+        docker["bowtie"]
+    shell:
+        """
+        exec > {log} 2>&1
+        bash {params.script} < {input.mature_species} > {output.mature_species}
+        bash {params.script} < {input.hairpin_species} > {output.hairpin_species}
+        """

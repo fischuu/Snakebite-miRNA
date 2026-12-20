@@ -19,7 +19,8 @@ about:
   - Adapters are trimmed by the protocol that you name, reads from tRNA and PhiX are taken out and counted, and the rest is aligned to the microRNAs of miRBase for your species and to the genome.
 highlights:
   Two aligners: Bowtie and STAR run side by side, so you see whether a count depends on the choice.
-  Known protocols: Illumina, NEXTflex, QIAGEN and Lexogen have presets, and others can be described.
+  Known protocols: Illumina, NEXTflex, QIAseq and Lexogen have presets, and others can be described. Copies of a molecule can be taken out by UMIs.
+  The right strand: a read counts only for microRNAs in its own direction, not for their reverse complements.
   New microRNAs: places in the genome with the coverage of a microRNA, but without a known one, are reported as candidates.
 not_for:
   - Messenger RNA. Take RNAseq for that.
@@ -30,7 +31,7 @@ status:
   state: moving  # One of: in use, first runs, simulated data, in development, moving, retired
   tested:
     - Rewritten to the shared format in 2026. The retries were tested on a small test cluster.
-    - Corrections of the counting are prepared for the next update.
+    - The counting was corrected in 1.0.7, and tried on made-up reads. STAR and SAMtools were real, the other tools had stand-ins.
 
 input:
   - Reads of small RNA sequencing, single end, one or several lanes for each sample
@@ -54,18 +55,19 @@ modules:
     does: Takes your species out of miRBase, and builds the indexes for Bowtie and STAR.
     results:
       - path: results/reference/mirbase/
-        is: The microRNAs of your species
+        is: The microRNAs of your species, and a list of those with the same sequence
     tools:
       - {name: Bowtie, version: 1.2.2, purpose: Indexes of all references}
       - {name: STAR, version: 2.7.3a, purpose: Indexes of microRNAs and genome}
   preprocess:
     question: How many reads have the adapter, and the length of a small RNA?
-    does: Trims by the protocol of the library, and joins the lanes of each sample.
+    does: Trims by the protocol of the library, and joins the lanes of each sample. If you want, the UMIs are read first.
     results:
       - path: results/preprocess/concatenate/<sample>_R1.fastq.gz
         is: The trimmed reads of each sample
     tools:
       - {name: cutadapt, version: "2.8", purpose: Trimming of the adapters}
+      - {name: UMI-tools, version: 1.1.6, purpose: "Reading the UMIs, if you want it"}
       - {name: FastQC, purpose: Quality after the trimming}
       - {name: MultiQC, purpose: All reports in one page}
   decontaminate:
@@ -89,6 +91,7 @@ modules:
       - {name: Bowtie, version: 1.2.2, purpose: Alignment}
       - {name: STAR, version: 2.7.3a, purpose: Alignment}
       - {name: SAMtools, version: "1.9", purpose: Statistics}
+      - {name: UMI-tools, version: 1.1.6, purpose: "Taking out copies of a molecule, if you want it"}
   novel_mirna:
     question: Are there microRNAs that miRBase doesn't have?
     does: Looks for short peaks in the coverage of all samples, outside of what is known.
@@ -106,7 +109,7 @@ modules:
     does: Counts for microRNAs, genes and the new candidates.
     results:
       - path: results/quantify/star/mirbase/
-        is: Reads on each microRNA, with STAR
+        is: "Reads on each microRNA, with STAR. Each read counts once"
         first: true
       - path: results/quantify/bowtie/mature_species/
         is: The same with Bowtie

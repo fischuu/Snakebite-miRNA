@@ -63,6 +63,175 @@ features = yaml.load(open(config["features-file"], "r"), Loader=yaml.SafeLoader)
 debug(f"Reading sample metadata: {config['sample-file']}")
 samples = pd.read_table(config["sample-file"], comment="#", dtype="str")
 
+
+def validate_samples(samples, sample_file):
+    """Refuse a sample sheet whose rows would silently collapse onto one lane.
+
+    Every per-lane output is keyed on (sample_id, library_id), so a duplicated pair means
+    only the first row's read1 is ever trimmed and preprocess__concatenate repeats that one
+    lane once per row - no error, just inflated counts downstream.
+    """
+    columns = ["sample_id", "library_id", "read1"]
+    problems = []
+
+    dup_pair = samples.duplicated(["sample_id", "library_id"], keep=False)
+    if dup_pair.any():
+        problems.append(
+            "Duplicate (sample_id, library_id) pairs:\n"
+            + samples.loc[dup_pair, columns].to_string(index=False)
+            + "\n\nlibrary_id must be unique per sequencing lane within a sample (e.g. L001,"
+            " L002, ...). Don't use the Illumina S-number (e.g. S14): it is shared by all"
+            " lanes of a sample. Otherwise only the first lane is trimmed and"
+            " preprocess__concatenate repeats it once per row."
+        )
+
+    read1 = samples.read1.map(os.path.normpath, na_action="ignore")
+    dup_read1 = read1.notna() & read1.duplicated(keep=False)
+    if dup_read1.any():
+        problems.append(
+            "Rows pointing to the same read1 file:\n"
+            + samples.loc[dup_read1, columns].to_string(index=False)
+            + "\n\nEach FASTQ must be listed exactly once, otherwise its reads are counted"
+            " once per row."
+        )
+
+    if problems:
+        raise ValueError(
+            f"Invalid sample sheet {sample_file}:\n\n" + "\n\n".join(problems)
+        )
+
+
+validate_samples(samples, config["sample-file"])
+
+# Apply the adapter-trimming protocol preset (params.yaml "protocol")
+#
+# A preset overwrites the adapter and hard-trim keys of params["preprocess"]["cutadapt"];
+# min_length/qualtrim are always taken from params.yaml. Sequences are the read-through
+# sequences from each kit's own documentation.
+PROTOCOL_PRESETS = {
+    # Illumina TruSeq Small RNA: RA3 3' adapter, no random bases
+    "illumina": {
+        "adapter3p": "TGGAATTCTCGGGTGCCAAGG",
+        "adapter5p": "",
+        "fiveprimetrim": 0,
+        "threeprimetrim": 0,
+    },
+    # NEXTflex Small RNA-Seq v2/v3: TruSeq-compatible 3' adapter; both adapters carry 4
+    # random bases at the ligation junction, so 4 bases are cut from each end of the insert
+    "nextflex": {
+        "adapter3p": "TGGAATTCTCGGGTGCCAAGG",
+        "adapter5p": "",
+        "fiveprimetrim": 4,
+        "threeprimetrim": 4,
+    },
+    # NEXTFLEX Small RNA-Seq v4: same 3' adapter, but no random bases any more
+    "nextflex_v4": {
+        "adapter3p": "TGGAATTCTCGGGTGCCAAGG",
+        "adapter5p": "",
+        "fiveprimetrim": 0,
+        "threeprimetrim": 0,
+    },
+    # QIAseq miRNA: insert, 19 nt 3' adapter ("common sequence"), 12 nt UMI, Illumina adapter.
+    # Read 1 starts at the insert, so there is no 5' adapter to trim.
+    "qiagen": {
+        "adapter3p": "AACTGTAGGCACCATCAAT",
+        "adapter5p": "",
+        "fiveprimetrim": 0,
+        "threeprimetrim": 0,
+    },
+    # Lexogen Small RNA-Seq (Cat. 052): read-through into the i7 PCR primer
+    "lexogen": {
+        "adapter3p": "TGGAATTCTCGGGTGCCAAGGAACTCCAGTCAC",
+        "adapter5p": "",
+        "fiveprimetrim": 0,
+        "threeprimetrim": 0,
+    },
+}
+
+# umi_tools extract patterns for protocols with a UMI. The pattern discards the 3' adapter,
+# the UMI and everything behind them, so no further 3' adapter trimming is needed
+UMI_PATTERNS = {
+    "qiagen": ".+(?P<discard_1>AACTGTAGGCACCATCAAT){s<=2}(?P<umi_1>.{12})(?P<discard_2>.*)",
+}
+
+
+def apply_protocol(params, params_file):
+    """Put the adapters of the library kit into the settings of cutadapt. Returns the name of the kit, or "" for none.
+
+    The rule files read params while they are included, so this has to run before them.
+    """
+    protocol = str(params.get("protocol") or "").strip().lower()
+    cutadapt = params["preprocess"]["cutadapt"]
+    if not protocol:
+        return ""
+    if protocol not in PROTOCOL_PRESETS:
+        raise ValueError(
+            f"Unknown protocol {params['protocol']!r} in {params_file}; "
+            f"use one of {', '.join(repr(p) for p in PROTOCOL_PRESETS)}, or \"\" for a custom "
+            f"protocol configured via preprocess.cutadapt"
+        )
+    for key, value in PROTOCOL_PRESETS[protocol].items():
+        if cutadapt.get(key) not in ("", 0, None, value):
+            print(
+                f"[WARN] protocol '{protocol}' overrides preprocess.cutadapt.{key}: "
+                f"{cutadapt[key]!r} -> {value!r}"
+            )
+        cutadapt[key] = value
+    return protocol
+
+
+def umi_settings(params, protocol, params_file, image):
+    """What to do with UMIs. A project whose params.yaml is older than these settings gets the defaults, so nothing"""
+    extract = params["preprocess"].get("umi_tools") or {}
+    dedup = params["align"].get("umi_tools") or {}
+    umi = {
+        "extract": bool(extract.get("extract")),
+        "bc_pattern": extract.get("bc_pattern") or UMI_PATTERNS.get(protocol, ""),
+        "dedup": bool(dedup.get("dedup")),
+        "method": dedup.get("method") or "directional",
+    }
+    if umi["dedup"] and not umi["extract"]:
+        raise ValueError(
+            "align.umi_tools.dedup needs the UMIs in the read names; "
+            "set preprocess.umi_tools.extract: true as well"
+        )
+    if umi["extract"] and not umi["bc_pattern"]:
+        raise ValueError(
+            f"preprocess.umi_tools.extract is on, but protocol {protocol!r} has no default UMI "
+            f"pattern; set preprocess.umi_tools.bc_pattern in {params_file}"
+        )
+    if umi["extract"] and not image:
+        raise ValueError(
+            "preprocess.umi_tools.extract is on, but config/.docker.yml of this project has no "
+            "umi_tools. Copy that line from the config/.docker.yml of the pipeline"
+        )
+    return umi
+
+
+def no_adapter(params, umi):
+    """Is there nothing that cuts an adapter? Then the reads keep it, and the end-to-end alignments of Bowtie fail"""
+    cutadapt = params["preprocess"]["cutadapt"]
+    return not (umi["extract"] or cutadapt["adapter3p"] or cutadapt["adapter5p"])
+
+
+PROTOCOL = apply_protocol(params, config["params-file"])
+
+# A project from before version 1.0.7 has no image for UMI-tools, and only needs it for UMIs
+docker.setdefault("umi_tools", None)
+UMI = umi_settings(params, PROTOCOL, config["params-file"], docker["umi_tools"])
+
+NO_ADAPTER = no_adapter(params, UMI)
+if NO_ADAPTER:
+    print(
+        "[WARN] No adapter trimming configured: protocol, preprocess.cutadapt.adapter3p and "
+        "preprocess.cutadapt.adapter5p are all empty. preprocess__cutadapt__run stops, unless "
+        "preprocess.cutadapt.allow_no_adapter says that the reads are trimmed already."
+    )
+
+debug(f"Protocol: {PROTOCOL or '(custom)'}")
+debug("cutadapt: " + ", ".join(f"{k}={params['preprocess']['cutadapt'][k]!r}" for k in PROTOCOL_PRESETS["illumina"]))
+debug(f"UMIs: {UMI}")
+
 # Process sample information
 debug("Processing sample metadata...")
 

@@ -1,10 +1,18 @@
 rule quantify__samtools__mirbase_star:
-    """Count STAR primary alignments per miRBase reference (mature/mature_species/hairpin/hairpin_species)"""
+    """Count STAR-aligned reads per miRBase reference (mature/mature_species/hairpin/hairpin_species).
+
+    Forward-strand alignments only: miRBase entries are single-stranded and
+    small-RNA libraries are sense-stranded, so an antisense hit would split a
+    read between reverse-complement entries (e.g. bta-let-7b-5p /
+    bta-miR-3596-3p). See workflow/scripts/quantify/count_forward_strand.sh.
+    Entries with identical sequences (e.g. bta-miR-124a-3p / bta-miR-124b-3p)
+    still share their reads at random; merge them downstream.
+    """
     input:
-        mature=rules.align__star__mature.output.bam,
-        mature_species=rules.align__star__mature_species.output.bam,
-        hairpin=rules.align__star__hairpin.output.bam,
-        hairpin_species=rules.align__star__hairpin_species.output.bam,
+        mature=dedup_or("star_mature", rules.align__star__mature.output.bam),
+        mature_species=dedup_or("star_mature_species", rules.align__star__mature_species.output.bam),
+        hairpin=dedup_or("star_hairpin", rules.align__star__hairpin.output.bam),
+        hairpin_species=dedup_or("star_hairpin_species", rules.align__star__hairpin_species.output.bam),
     output:
         mature=QUANT_STAR / "mirbase" / "{sample_id}_star_mature.txt",
         mature_species=QUANT_STAR / "mirbase" / "{sample_id}_star_mature_species.txt",
@@ -18,6 +26,7 @@ rule quantify__samtools__mirbase_star:
         nvme_dir=config["nvme_storage"],
         tmp_dir=config["tmp_storage"],
         fallback_dir=str(PROJECT_TMP),
+        count_script=os.path.join(SCRIPT_FOLDER, "quantify", "count_forward_strand.sh"),
     threads: esc("cpus", "quantify__samtools__mirbase_star")
     resources:
         runtime=esc("runtime", "quantify__samtools__mirbase_star"),
@@ -47,10 +56,10 @@ rule quantify__samtools__mirbase_star:
         echo "using sort scratch directory: $sort_tmp"
         set -u
 
-        samtools view -F 256 {input.mature} | cut -f3 | sort -T "$sort_tmp" | uniq -c > {output.mature}
-        samtools view -F 256 {input.mature_species} | cut -f3 | sort -T "$sort_tmp" | uniq -c > {output.mature_species}
-        samtools view -F 256 {input.hairpin} | cut -f3 | sort -T "$sort_tmp" | uniq -c > {output.hairpin}
-        samtools view -F 256 {input.hairpin_species} | cut -f3 | sort -T "$sort_tmp" | uniq -c > {output.hairpin_species}
+        bash {params.count_script} {input.mature} {output.mature} "$sort_tmp"
+        bash {params.count_script} {input.mature_species} {output.mature_species} "$sort_tmp"
+        bash {params.count_script} {input.hairpin} {output.hairpin} "$sort_tmp"
+        bash {params.count_script} {input.hairpin_species} {output.hairpin_species} "$sort_tmp"
         """
 
 rule quantify__bedtools__novel_mirna:

@@ -1,7 +1,7 @@
 rule novel_mirna__samtools__mpileup:
     """Compute per-sample coverage over the host reference genome (samtools mpileup)"""
     input:
-        bam=rules.align__star__genome.output.bam,
+        bam=dedup_or("star_genome", rules.align__star__genome.output.bam),
         reference=features["references"]["genome"],
     output:
         mpileup=MPILEUP / "{sample_id}.mpileup",

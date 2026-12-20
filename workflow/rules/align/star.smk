@@ -353,7 +353,7 @@ rule align__star__genome:
 rule align__samtools__remove_secondary:
     """Keep only primary alignments from the genome STAR bam (samtools)"""
     input:
-        rules.align__star__genome.output.bam
+        dedup_or("star_genome", rules.align__star__genome.output.bam)
     output:
         GENOME_STAR / "{sample_id}_reference_star_primary.bam"
     log:

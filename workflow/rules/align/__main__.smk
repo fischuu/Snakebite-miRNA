@@ -1,5 +1,7 @@
+include: "__functions__.smk"
 include: "bowtie.smk"
 include: "star.smk"
+include: "umi_tools.smk"
 include: "softclipped.smk"
 include: "fastqc.smk"
 

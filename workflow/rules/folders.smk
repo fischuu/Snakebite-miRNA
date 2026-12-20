@@ -24,6 +24,7 @@ STAR_INDEX_GENOME = STAR_INDEX / "genome"
 
 # preprocess
 PRE = Path("results/preprocess/")
+UMI_EXTRACTED = PRE / "umi_tools/"
 TRIMMED = PRE / "cutadapt/"
 CONCATENATED = PRE / "concatenate/"
 
@@ -44,6 +45,7 @@ HAIRPIN_STAR = ALIGN / "star/hairpin/"
 HAIRPIN_SPECIES_STAR = ALIGN / "star/hairpin_species/"
 GENOME_STAR = ALIGN / "star/genome/"
 SOFTCLIPPED = ALIGN / "softclipped/"
+UMI_DEDUPLICATED = ALIGN / "umi_tools/"
 
 # novel_mirna
 NOVEL_MIRNA = Path("results/novel_mirna/")

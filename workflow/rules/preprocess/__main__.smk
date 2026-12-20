@@ -1,3 +1,5 @@
+include: "__functions__.smk"
+include: "umi_tools.smk"
 include: "cutadapt.smk"
 include: "concatenate.smk"
 include: "fastqc.smk"

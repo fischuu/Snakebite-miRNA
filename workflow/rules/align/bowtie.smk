@@ -1,5 +1,5 @@
 rule align__bowtie__mature:
-    """Map PhiX-unmapped reads against mature.fa (Bowtie)"""
+    """Map PhiX-unmapped reads against mature.fa (Bowtie, forward strand only: miRBase entries are single-stranded)"""
     input:
         reads=rules.decontaminate__bowtie__phix.output.unmapped,
         index=rules.reference__bowtie_index__mature.output,
@@ -28,7 +28,7 @@ rule align__bowtie__mature:
     shell:
         """
         exec > {log} 2>&1
-        bowtie --best --strata --threads {threads} -k 50 -a -e 99999 --sam \
+        bowtie --best --strata --threads {threads} -k 50 -a -e 99999 --norc --sam \
                --al {output.mapped} --un {output.unmapped} {params.index} {input.reads} \
                | samtools view -bS | samtools sort - > {output.bam}
         touch {output.mapped} {output.unmapped} {output.bam}
@@ -65,7 +65,7 @@ rule align__samtools__mature_flagstat:
         """
 
 rule align__bowtie__mature_species:
-    """Map PhiX-unmapped reads against the species-filtered mature.fa (Bowtie)"""
+    """Map PhiX-unmapped reads against the species-filtered mature.fa (Bowtie, forward strand only)"""
     input:
         reads=rules.decontaminate__bowtie__phix.output.unmapped,
         index=rules.reference__bowtie_index__mature_species.output,
@@ -94,7 +94,7 @@ rule align__bowtie__mature_species:
     shell:
         """
         exec > {log} 2>&1
-        bowtie --best --strata --threads {threads} -k 50 -a -e 99999 --sam \
+        bowtie --best --strata --threads {threads} -k 50 -a -e 99999 --norc --sam \
                --al {output.mapped} --un {output.unmapped} {params.index} {input.reads} \
                | samtools view -bS | samtools sort - > {output.bam}
         touch {output.mapped} {output.unmapped} {output.bam}
@@ -131,7 +131,7 @@ rule align__samtools__mature_species_flagstat:
         """
 
 rule align__bowtie__hairpin:
-    """Map mature-unmapped reads against hairpin.fa (Bowtie)"""
+    """Map mature-unmapped reads against hairpin.fa (Bowtie, forward strand only)"""
     input:
         reads=rules.align__bowtie__mature.output.unmapped,
         index=rules.reference__bowtie_index__hairpin.output,
@@ -160,7 +160,7 @@ rule align__bowtie__hairpin:
     shell:
         """
         exec > {log} 2>&1
-        bowtie --best --strata --threads {threads} -k 50 -a -e 99999 --sam \
+        bowtie --best --strata --threads {threads} -k 50 -a -e 99999 --norc --sam \
                --al {output.mapped} --un {output.unmapped} {params.index} {input.reads} \
                | samtools view -bS | samtools sort - > {output.bam}
         touch {output.mapped} {output.unmapped} {output.bam}

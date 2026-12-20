@@ -1,7 +1,7 @@
 rule quantify__featurecounts__genome_bowtie:
     """Quantify the Bowtie-aligned reads against the genome annotation (featureCounts)"""
     input:
-        bam=rules.align__bowtie__genome.output.bam
+        bam=dedup_or("bowtie_genome", rules.align__bowtie__genome.output.bam)
     output:
         QUANT_BOWTIE / "genome" / "{sample_id}_bowtie_reference_fc.txt"
     log:
@@ -33,7 +33,7 @@ rule quantify__featurecounts__genome_bowtie:
 rule quantify__featurecounts__genome_star:
     """Quantify the STAR-aligned reads against the genome annotation, at gene and exon level (featureCounts)"""
     input:
-        bam=rules.align__star__genome.output.bam
+        bam=dedup_or("star_genome", rules.align__star__genome.output.bam)
     output:
         gene=QUANT_STAR / "genome" / "{sample_id}_star_reference_fc.txt",
         exon=QUANT_STAR / "genome" / "{sample_id}_star_reference_exon_fc.txt",
