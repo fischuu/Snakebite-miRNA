@@ -194,6 +194,13 @@ fills in what is missing, as the `params.yaml` and `.docker.yml` of an older pro
 - Unmapped reads aren't written to deduplicated BAMs, so the `*` line of the miRBase count
   files is missing in dedup mode.
 
+### miRBase FASTA files
+
+`reference__mirdb__prepare` writes every record with its sequence on one line
+(`workflow/scripts/reference/linearise_fasta.sh`) and filters by species on whole records: the name
+has to start with `<species_id>-`. Don't go back to `grep -A 1`. miRBase wraps the sequences of
+`hairpin.fa`, so that cut long hairpins after 70 bases and lost the 3' arm of many.
+
 ### miRBase quantification is strand-aware
 
 miRBase mature/hairpin entries are single-stranded and small-RNA libraries are

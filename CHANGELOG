@@ -6,6 +6,17 @@
 
 Version 1.0.*:
 --------------------------------------------------------------------------------
+8: Bugfix: the hairpins of your species are complete now. miRBase writes a long hairpin on several
+   lines, and reference__mirdb__prepare took only the first one for hairpin_basesAdjusted_species.fa,
+   so 70 bases. What came after was lost, which is often the 3' arm. Reads from there weren't found
+   on their hairpin, and went on to the genome. The same step took every entry that has species_id
+   somewhere in its header, and now takes those whose name starts with it, such as bta-. If
+   there is none, it stops.
+   Affected: the alignments to hairpin_species, the counts in
+   results/quantify/star/mirbase/<sample>_star_hairpin_species.txt, and what comes after them with
+   STAR: the alignment to the genome, the counts of genes, and the new candidates. Not affected: the
+   counts of mature microRNAs. Run again from reference, which Snakemake does by itself.
+   New: workflow/scripts/reference/linearise_fasta.sh, tested in tests/mirbase/run_test.sh.
 7: Three bugfixes for the counts. Versions 1.0.2 to 1.0.4 had them, but were never published.
    1. The protocol in config/params.yaml works again. Since 1.0.1 nothing read it. With a protocol
    and empty adapters, the reads were copied without trimming. The counts of STAR hid that, as it

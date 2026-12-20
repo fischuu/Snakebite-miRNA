@@ -31,7 +31,7 @@ status:
   state: moving  # One of: in use, first runs, simulated data, in development, moving, retired
   tested:
     - Rewritten to the shared format in 2026. The retries were tested on a small test cluster.
-    - The counting was corrected in 1.0.7, and tried on made-up reads. STAR and SAMtools were real, the other tools had stand-ins.
+    - The counting was corrected in 1.0.7 and 1.0.8, and tried on made-up reads. STAR and SAMtools were real, the other tools had stand-ins.
 
 input:
   - Reads of small RNA sequencing, single end, one or several lanes for each sample
