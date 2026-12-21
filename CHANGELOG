@@ -6,6 +6,9 @@
 
 Version 1.0.*:
 --------------------------------------------------------------------------------
+11: The headings of the old versions in the CHANGELOG have the form "Version X.Y.*:" now, and the entries of 0.6 the
+   newest first. Snakekeeper counted the entries of the old versions to 1.0, so it showed 1.0.24, while the pipeline
+   and the website said 1.0.10. Nothing else changed, and nothing runs again.
 10: The profile Roihu sets max-checksum-file-size: 0, as in Snakebite-Holoruminant-MetaG 0.7.1.
    Snakemake 9 records a job that failed as if it had finished, with the checksums of its inputs
    under 1 MB, its settings and its command, and then removes the results of that job. If the
@@ -109,10 +112,11 @@ Version 1.0.*:
    alignment branch (never reachable from `rule all` in the old pipeline either) is kept
    available for on-demand use but is not part of the default `align` target.
 
-0.12.0 Stable release
+Version 0.12.*:
 --------------------------------------------------------------------------------
+0: Stable release
 
-0.11.* UPDATES
+Version 0.11.*:
 --------------------------------------------------------------------------------
 20: Bugfix: One sample was removed from the DE analysis in the final report by accident.
 19: Barplot legends work now also, when no biotypes are provided in the referene annotation
@@ -135,22 +139,22 @@ Version 1.0.*:
 2: Quantification table for reference counts added
 1: New dev branch, identical to 0.10
 
-0.10 Stable release
+Version 0.10.*:
 --------------------------------------------------------------------------------
+0: Stable release
 
-0.9.* UPDATES
+Version 0.9.*:
 --------------------------------------------------------------------------------
 3: Critical bugfix - Separate 3' and 5' adapter trimming was doing wrong
 2: Added the option not to use any adapter trimming
 1: New dev-branch opened
 
-0.8.1: Updates 0.7.9 was not merged into the release version, fixed
+Version 0.8.*:
 --------------------------------------------------------------------------------
+1: Updates 0.7.9 was not merged into the release version, fixed
+0: Stable release
 
-0.8 Stable release
---------------------------------------------------------------------------------
-
-0.7.* UPDATES
+Version 0.7.*:
 --------------------------------------------------------------------------------
 9: Missing bai dependency input added to seqkit rule (might be the real reason for error fixed in 7:...)
 8: Pipeline allows now separate 3' and 5' adapter trimming
@@ -162,12 +166,13 @@ Version 1.0.*:
 2: Some defaults server resource allocations adjusted
 1: New dev branch opened
 
-0.6.*: Stable release
+Version 0.6.*:
 --------------------------------------------------------------------------------
-1: Grous removed as they have caused some problems to users
 2: Added the limitBAMsortRAM option for STAR alignment
+1: Grous removed as they have caused some problems to users
+0: Stable release
 
-0.5.* UPDATES
+Version 0.5.*:
 --------------------------------------------------------------------------------
 24: Structure in chapter 'Origin of reads' optimised
 23: Resolution for the read summary figure adjusted
