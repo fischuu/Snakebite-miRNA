@@ -52,6 +52,16 @@ class SampleSheet(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"(?s)Invalid sample sheet x\.tsv.*Duplicate \(sample_id, library_id\).*cow"):
             self.validate(["cow", "S14", "a"], ["cow", "S14", "b"])
 
+    def test_names_that_break_a_command(self):
+        for sample, library in (("cow 1", "L1"), ("cow", "L/1"), ("-cow", "L1"), (".cow", "L1"), ("cow;1", "L1")):
+            with self.assertRaisesRegex(ValueError, "other characters than letters, digits"):
+                self.validate([sample, library, "a"])
+        self.validate(["Cow_1-b.2", "L001.x", "a"])
+
+    def test_a_row_without_a_name(self):
+        with self.assertRaisesRegex(ValueError, "Rows without sample_id or library_id"):
+            self.validate(["cow", None, "a"], ["cow", "L2", "b"])
+
     def test_the_same_file_twice_also_spelled_differently(self):
         for again in ("r/a", "r/./a"):
             with self.assertRaisesRegex(ValueError, "same read1 file"):

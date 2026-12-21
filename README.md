@@ -62,7 +62,8 @@ renders that module's PDF report.
    lane), `read1`, and the `group`/`de_group` columns used for downstream differential
    analysis in the report. `library_id` must be unique per lane within a sample (e.g.
    `L001`, `L002`, not the Illumina S-number shared by all lanes), and each `read1` file
-   may appear only once; the pipeline refuses to start otherwise.
+   may appear only once. Names may only have letters, digits, `.`, `_` and `-`. The
+   pipeline refuses to start otherwise.
  * `config/.docker.yml` -- one container image per tool.
  * `config/profiles/<cluster>/config.yaml` -- SLURM executor profile; copy `Roihu/` for a
    new cluster.

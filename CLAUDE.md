@@ -100,7 +100,8 @@ Everything a user needs to change lives in `config/`, loaded once at the top of
 
 `workflow/Snakefile` parses `samples.tsv` into `SAMPLES` (unique `sample_id`s) and
 `SAMPLE_LIBRARY` (`(sample_id, library_id)` pairs) globals used throughout the rule files.
-`validate_samples()` runs first and rejects duplicate `(sample_id, library_id)` pairs or
+`validate_samples()` runs first and rejects names with other characters than letters, digits,
+`.`, `_` and `-`, rows without a name, duplicate `(sample_id, library_id)` pairs or
 duplicate `read1` paths: every per-lane output is keyed on that pair, so a duplicate would
 otherwise silently trim one lane and concatenate it once per row.
 

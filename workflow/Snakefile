@@ -74,6 +74,25 @@ def validate_samples(samples, sample_file):
     columns = ["sample_id", "library_id", "read1"]
     problems = []
 
+    # The names become parts of file names and commands, where a space or a slash breaks them. A dot is allowed, unlike
+    # in MetaG: the wildcards only take the names of the sheet (wildcard_constraints below), so "sample.library" can't be
+    # cut at the wrong place.
+    for column in ["sample_id", "library_id"]:
+        names = samples[column].dropna()
+        bad = sorted(set(names[~names.str.fullmatch("[A-Za-z0-9][A-Za-z0-9._-]*")]))
+        if bad:
+            problems.append(
+                f"Names in {column} with other characters than letters, digits, ., _ and -, or not starting with a"
+                f" letter or digit:\n" + ", ".join(repr(name) for name in bad) + "\n\nRename them in the sample"
+                " sheet. The names of the read files can stay as they are."
+            )
+    without_name = samples[["sample_id", "library_id"]].isna().any(axis=1)
+    if without_name.any():
+        problems.append(
+            "Rows without sample_id or library_id:\n"
+            + samples.loc[without_name, columns].to_string(index=False)
+        )
+
     dup_pair = samples.duplicated(["sample_id", "library_id"], keep=False)
     if dup_pair.any():
         problems.append(
@@ -306,3 +325,17 @@ for r in workflow.rules:
     retries = 0 if workflow.remote_exec else len(get_escalation_order(r.name)) - 1
     r.restart_times = retries
     debug(f"Rule '{r.name}': retries set to {retries}")
+
+# Said once, by the Snakemake that the user started, and not again by each job
+if not workflow.remote_exec:
+    for problem in escalation_lines_without_effect(
+        ESCALATION_CONFIG,
+        [r.name for r in workflow.rules if r.shellcmd],
+        [r.name for r in workflow.rules if not r.shellcmd],
+    ):
+        print(f"[WARN] {problem}")
+
+    from snakemake import __version__ as _snakemake_version
+
+    if refused_snakemake(_snakemake_version):
+        raise WorkflowError(refused_snakemake(_snakemake_version))

@@ -6,6 +6,17 @@
 
 Version 1.0.*:
 --------------------------------------------------------------------------------
+9: The shared code of Snakebite-Holoruminant-MetaG 0.7.0:
+   - The sample sheet is checked for names that break a command: sample_id and library_id may
+     only have letters, digits, ., _ and -, and start with a letter or digit. A row without one
+     of them stops the start too. Rename such a sample in the sheet, the read files can keep
+     their names. Unlike MetaG, a dot is allowed.
+   - Lines of config/escalation.yaml for rules that don't exist, or that run no command, are
+     named at the start. Such a line did nothing, and the rule ran with the default sets.
+   - Snakemake 9.14.0 to 9.14.4 and versions before 8 stop at the start, with the reason.
+   Not brought in yet: MetaG's shell prefix (set -euo pipefail, debug, the log of a failed
+   attempt), as it changes how every rule handles errors.
+   No result changes.
 8: Bugfix: the hairpins of your species are complete now. miRBase writes a long hairpin on several
    lines, and reference__mirdb__prepare took only the first one for hairpin_basesAdjusted_species.fa,
    so 70 bases. What came after was lost, which is often the 3' arm. Reads from there weren't found
