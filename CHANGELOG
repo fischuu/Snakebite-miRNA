@@ -6,6 +6,9 @@
 
 Version 1.0.*:
 --------------------------------------------------------------------------------
+12: The run script, config.yaml and the profile Roihu have placeholders for the project at CSC and the folders, as in
+   Snakebite-Holoruminant-MetaG, instead of the values of the project that the pipeline was written for. A project keeps
+   its own copies of these files, so nothing changes for it, and nothing runs again.
 11: The headings of the old versions in the CHANGELOG have the form "Version X.Y.*:" now, and the entries of 0.6 the
    newest first. Snakekeeper counted the entries of the old versions to 1.0, so it showed 1.0.24, while the pipeline
    and the website said 1.0.10. Nothing else changed, and nothing runs again.

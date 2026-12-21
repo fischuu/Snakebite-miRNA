@@ -2,7 +2,7 @@
 ##
 ## File configuration
 
-pipeline_folder: "/users/fischerd/git/Snakebite-miRNA/"
+pipeline_folder: "/path/to/Snakebite-miRNA/"  # Where you cloned the pipeline to
 
 features-file: "config/features.yaml"
 params-file: "config/params.yaml"

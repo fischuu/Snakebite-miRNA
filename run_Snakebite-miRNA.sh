@@ -2,7 +2,7 @@
 
 # Set the project relevant paths
 ################################################################################
-projectFolder="/scratch/project_2001310/TestProject"
+projectFolder="/scratch/project_XXXXXXX/my_project"
 configFile="${projectFolder}/config/config.yaml"
 
 # Setup the server profile. You can copy the default profile and adjust it to your hpc.
@@ -22,8 +22,8 @@ module load snakemake/9.27.1
 
 # For use with Apptainer, set these variables
 ################################################################################
-export APPTAINER_TMPDIR="/scratch/project_2001310/tmp"
-export APPTAINER_CACHEDIR="/scratch/project_2001310/tmp"
+export APPTAINER_TMPDIR="/scratch/project_XXXXXXX/tmp"
+export APPTAINER_CACHEDIR="/scratch/project_XXXXXXX/tmp"
 mkdir -p $APPTAINER_TMPDIR
 mkdir -p $APPTAINER_CACHEDIR
 
