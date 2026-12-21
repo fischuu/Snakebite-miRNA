@@ -6,6 +6,12 @@
 
 Version 1.0.*:
 --------------------------------------------------------------------------------
+13: As in Snakebite-Holoruminant-MetaG 0.8.0: a new resource set tiny (60 minutes, 2000 MB, one CPU) for steps that take
+   seconds, and the start stops with a clear message when escalation.yaml names a resource set that config.yaml
+   doesn't have, instead of a KeyError in the first job of that rule. A project keeps its own config/: if you take
+   new lines with tiny into its escalation.yaml, copy the set from the pipeline's config.yaml too. No rule of this
+   pipeline uses the set yet.
+   No command changed, so nothing runs again. Tried: the tests of the functions and dry runs; not on SLURM.
 12: The run script, config.yaml and the profile Roihu have placeholders for the project at CSC and the folders, as in
    Snakebite-Holoruminant-MetaG, instead of the values of the project that the pipeline was written for. A project keeps
    its own copies of these files, so nothing changes for it, and nothing runs again.
