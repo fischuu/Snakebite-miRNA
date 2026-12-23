@@ -1,0 +1,9 @@
+sample_id	library_id	read1	group	de_group
+control_1	L001	FASTQ/RAW/SRR2829352.fastq.gz	control	control
+control_2	L001	FASTQ/RAW/SRR2829353.fastq.gz	control	control
+control_3	L001	FASTQ/RAW/SRR2829354.fastq.gz	control	control
+control_4	L001	FASTQ/RAW/SRR2829355.fastq.gz	control	control
+infected_1	L001	FASTQ/RAW/SRR2829347.fastq.gz	infected	infected
+infected_2	L001	FASTQ/RAW/SRR2829348.fastq.gz	infected	infected
+infected_3	L001	FASTQ/RAW/SRR2829349.fastq.gz	infected	infected
+infected_4	L001	FASTQ/RAW/SRR2829350.fastq.gz	infected	infected

@@ -1,0 +1,21 @@
+# The files of the demo: where each one goes in the project, and where it comes from. workflow/scripts/setup_demo.py reads this.
+#
+# bytes, md5       of the file at the address, as ENA publishes them
+# unpack           empty: the file as it is. gunzip: unpacked. untar: the archive becomes a folder with this path
+# records          only the first records of a FASTQ file are kept, and the download stops after them. Empty: the whole file
+# records_md5      the md5 of the text of these records, not compressed
+path	address	bytes	md5	unpack	records	records_md5
+FASTQ/RAW/SRR2829352.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR282/002/SRR2829352/SRR2829352.fastq.gz	53522242	a6689c0ce0a2de1427e709a1f7649497			
+FASTQ/RAW/SRR2829353.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR282/003/SRR2829353/SRR2829353.fastq.gz	26879180	9ba44a239a700e5484839e95b52e5bc6			
+FASTQ/RAW/SRR2829354.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR282/004/SRR2829354/SRR2829354.fastq.gz	55785893	f282a4d4433ce707d32ea51764b2e282			
+FASTQ/RAW/SRR2829355.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR282/005/SRR2829355/SRR2829355.fastq.gz	47068866	fe9d515d16c68565a47967af68c87c71			
+FASTQ/RAW/SRR2829347.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR282/007/SRR2829347/SRR2829347.fastq.gz	41458959	b16c6adf5b81c28c3f117a3ad16ae508			
+FASTQ/RAW/SRR2829348.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR282/008/SRR2829348/SRR2829348.fastq.gz	28771880	657170061f0d1dcffebe27165ba6d935			
+FASTQ/RAW/SRR2829349.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR282/009/SRR2829349/SRR2829349.fastq.gz	90163602	f418f3262968b292bd5f629559a43b65			
+FASTQ/RAW/SRR2829350.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR282/000/SRR2829350/SRR2829350.fastq.gz	48554626	16fd3621ca35107f173b5b91980e94b7			
+References/ARS12/Bos_taurus.ARS-UCD1.2.dna.toplevel.fa	https://ftp.ensembl.org/pub/release-109/fasta/bos_taurus/dna/Bos_taurus.ARS-UCD1.2.dna.toplevel.fa.gz	819140185	e38925b710acbbc13be5d711eb4bfdce	gunzip		
+References/ARS12/Bos_taurus.ARS-UCD1.2.109.gtf	https://ftp.ensembl.org/pub/release-109/gtf/bos_taurus/Bos_taurus.ARS-UCD1.2.109.gtf.gz	14683684	1adfc497d573c85d3bb036381343c26a	gunzip		
+References/mature.fa	https://www.mirbase.org/download_version_files/22.1/mature.fa	3866196	c0fbc0ae2aa8241afeae4b89fea9ed0f			
+References/hairpin.fa	https://www.mirbase.org/download_version_files/22.1/hairpin.fa	6132877	afade358ab4bd799414a0ae1948defbd			
+References/tRNA/bosTau9-tRNAs.fa	https://gtrnadb.ucsc.edu/genomes/eukaryota/Btaur9/bosTau9-tRNAs.fa	160620	1c11867759237c1913bc0318fb44480f			
+References/phix/phix174.fa	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/819/615/GCF_000819615.1_ViralProj14015/GCF_000819615.1_ViralProj14015_genomic.fna.gz	1906	f5d1109dd4fb01f4cd70570c8c9dbef4	gunzip		

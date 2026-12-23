@@ -34,6 +34,18 @@ Modules (top-level rules in `rule all`): `reads`, `reference`, `preprocess`,
 as a single tool within it using `<module>__<tool>` naming, and a `report_<module>` target
 renders that module's PDF report.
 
+# Demo run
+
+To see the whole pipeline work before you have data of your own, there is a demo with public data: small RNA of the ileum of four calves, with and
+without an infection, eight libraries.
+
+```bash
+python3 workflow/scripts/setup_demo.py --project <new folder> --account <SLURM account>
+```
+
+It downloads the reads from ENA, the genome of cattle with its genes, miRBase, the tRNA and PhiX, checks them and sets up the project folder. See
+[demo/README.md](demo/README.md) for the data, what to expect and how to cite them.
+
 # Included tools
 
  * Bowtie

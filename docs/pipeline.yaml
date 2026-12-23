@@ -38,6 +38,8 @@ input:
   - The genome of the species, with its annotation (GTF)
 needs:
   - The sequences of miRBase, and the tRNA of the species.
+links:
+  Demo run with public data: demo/README.md
 
 # One entry for each folder in workflow/rules/. `first: true` marks the results to look at first.
 modules:

@@ -253,6 +253,15 @@ sub-steps as `"<tool>: <step>"`, though no rule in this pipeline currently needs
 Rendered PDF reports themselves (`Rreports/<module>.pdf` etc., via `PIPELINE_REPORT` in
 `folders.smk`) are a separate, un-nested convention — same as Holoruminant's `Rreports/`.
 
+### Demo
+
+`demo/` is the demo of the pipeline: a fixed public dataset that goes through all of it. `demo/files.tsv` has
+the files with their addresses and checksums, `demo/samples.tsv` the sample sheet, `demo/settings.tsv` the
+settings that differ from `config/`, and `demo/README.md` what the data are and how to cite them.
+`workflow/scripts/setup_demo.py` makes a project from it on a login node. It is no rule, as compute nodes may
+have no network. The script and `tests/functions/test_demo.py` are MetaG's. If a setting or a column of the
+sample sheet gets another name, change the demo too: the test sets up a project with it.
+
 ### Version string
 
 The pipeline version shown in logs is parsed out of the `CHANGELOG` file at Snakemake

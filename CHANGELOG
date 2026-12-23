@@ -6,6 +6,25 @@
 
 Version 1.0.*:
 --------------------------------------------------------------------------------
+14: New: a demo run. demo/ names a fixed public dataset that goes through the whole pipeline: small RNA of the ileum of
+   four calves, one compartment infected with Mycobacterium avium subsp. paratuberculosis and one as the control in each
+   (ENA study PRJNA300273, GEO GSE74394, eight runs, taken whole; Liang et al. 2016, Scientific Reports). With the
+   genome ARS-UCD1.2 and its genes from Ensembl 109, miRBase 22.1, the tRNA of GtRNAdb and PhiX, 14 files and 1.2 GB.
+   The settings of the demo name the protocol illumina, these references, and four samples as the least for a new
+   microRNA.
+   python3 workflow/scripts/setup_demo.py --project <new folder> makes the project folder as for any project, downloads
+   the files of demo/files.tsv where it is called, so on a login node, checks each against its checksum, writes the
+   tables and the settings of the demo into config/, and says what is missing and how to go on. A download that broke
+   goes on with a second call. --list only shows what would come. Nothing is a rule, as compute nodes may have no
+   network. demo/README.md says what the data are, what to expect and how to cite them, and the script prints the
+   citation.
+   The script and its test (tests/functions/test_demo.py) are those of Snakebite-Holoruminant-MetaG 0.9.1. The test also
+   sets up a project with this demo, without the downloads.
+   Tried: the script's functions one by one, with planted files, and the set-up of a project with this demo without the
+   downloads. The sizes and checksums of all files agree with ENA and the other servers, and a dry run with the sample
+   sheet and settings of the demo listed 295 jobs. No rule has run on these data, so a whole run of the demo on a
+   cluster is still to come.
+   Nothing in workflow/rules/ or config/ changed, so nothing runs again.
 13: As in Snakebite-Holoruminant-MetaG 0.8.0: a new resource set tiny (60 minutes, 2000 MB, one CPU) for steps that take
    seconds, and the start stops with a clear message when escalation.yaml names a resource set that config.yaml
    doesn't have, instead of a KeyError in the first job of that rule. A project keeps its own config/: if you take

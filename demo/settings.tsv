@@ -1,0 +1,6 @@
+file	key	value
+features.yaml	references.tRNA	"References/tRNA/bosTau9-tRNAs.fa"
+features.yaml	references.genome	"References/ARS12/Bos_taurus.ARS-UCD1.2.dna.toplevel.fa"
+features.yaml	references.annotation	"References/ARS12/Bos_taurus.ARS-UCD1.2.109.gtf"
+params.yaml	protocol	"illumina"
+params.yaml	novel_mirna.min_cover	4
