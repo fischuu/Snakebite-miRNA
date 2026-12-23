@@ -6,6 +6,10 @@
 
 Version 1.0.*:
 --------------------------------------------------------------------------------
+15: New: the demo can be set up with one button in Snakekeeper, which also downloads what is needed and starts the run. For this,
+   runs.tsv of the demo names what can be run. setup_demo.py has --run <name>, --databases (downloads the databases that are
+   missing, for pipelines whose demo has any) and --json (what there is, for programs). A download that broke now goes on in the
+   middle of the file.
 14: New: a demo run. demo/ names a fixed public dataset that goes through the whole pipeline: small RNA of the ileum of
    four calves, one compartment infected with Mycobacterium avium subsp. paratuberculosis and one as the control in each
    (ENA study PRJNA300273, GEO GSE74394, eight runs, taken whole; Liang et al. 2016, Scientific Reports). With the

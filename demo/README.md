@@ -14,6 +14,8 @@ The first command shows what would be downloaded. The second one makes the proje
 references on the computer where you call it, so on a login node, checks them, and writes the sample sheet and the settings. It starts
 nothing: it ends with the commands to go on with. If a download breaks, call it again with the same folder.
 
+**In Snakekeeper**, the button **Demo** of this pipeline does all of this and starts the run when everything is there.
+
 ## The data
 
 Small RNA from the ileum of four calves, from the European Nucleotide Archive (ENA), study
